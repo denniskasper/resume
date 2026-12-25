@@ -1,0 +1,41 @@
+name: Check Resume PDF
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the PDF
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
+
+      - name: Build PDF
+        run: |
+          export PUPPETEER_EXECUTABLE_PATH="$(which google-chrome || which chromium-browser)"
+          npm run build
+
+      # Download it from the run's page to see the layout before merging
+      - name: Upload the PDF
+        uses: actions/upload-artifact@v7
+        with:
+          name: resume-pdf
+          path: dennis_kasper_resume.pdf
+          if-no-files-found: error
+          retention-days: 7
